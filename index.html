@@ -1,1 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asmaul Husna - JASMA</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(circle at 50% 30%, #0a1440 0%, #02041a 70%);color:#fff;min-height:100dvh;display:flex;flex-direction:column;align-items:center;font-family:'Poppins',sans-serif;padding:10px 12px 20px}
+  .judul{text-align:center}
+  .judul h1{font-family:'Amiri',serif;font-size:36px;line-height:1.1;color:#ffe9a8}
+  .judul p{font-size:11px;opacity:.8;max-width:330px;margin:4px auto 0}
+  .wrap{position:relative;width:min(80vw,320px);aspect-ratio:1;margin:12px auto 0;flex-shrink:0}
+  .ring{position:absolute;inset:0;border:1.5px solid #d4af37;border-radius:50%}
+  .ring2{position:absolute;inset:16%;border:1px solid rgba(212,175,55,.4);border-radius:50%}
+  .nama-kecil{position:absolute;left:50%;top:50%;font-family:'Amiri',serif;font-size:15px;color:#cdd2ff;white-space:nowrap;transform:translate(-50%,-50%);z-index:2}
+  .nama-kecil.aktif{color:#ffd700;font-size:17px;font-weight:700;text-shadow:0 0 12px #ffd700}
+  .jarum{position:absolute;left:50%;top:50%;width:42%;height:3px;background:#ffd700;transform-origin:left center;transform:translateY(-50%) rotate(-90deg);z-index:5;border-radius:99px;box-shadow:0 0 12px #ffd700;pointer-events:none}
+  .jarum::after{content:'';position:absolute;right:-6px;top:50%;width:12px;height:12px;background:#ffd700;border-radius:50%;transform:translateY(-50%)}
+  .pusat{position:absolute;left:50%;top:50%;width:20px;height:20px;background:#ffd700;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%);z-index:6}
+  /* DISPLAY - DIPISAH JELAS BIAR GAK NEMPEL */
+  .display{text-align:center;margin-top:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;width:min(82vw,340px)}
+  .display .nomor{font-size:11px;letter-spacing:3px;color:#ffd700;margin-bottom:6px}
+  .display .arab{font-family:'Amiri',serif;font-size:52px;line-height:1.2;color:#ffe9a8;text-shadow:0 0 20px rgba(255,215,0,.5);min-height:62px}
+  .display .latin{font-size:19px;font-weight:700;margin-top:4px}
+  .display .arti{font-size:14px;opacity:.8;margin-top:2px}
+  .kontrol{display:flex;gap:8px;margin:12px 0 8px;flex-wrap:wrap;justify-content:center}
+  button{border:none;padding:11px 16px;border-radius:99px;font-weight:700;cursor:pointer;font-size:13px}
+  .btn-play{background:#ffd700;color:#000}
+  .btn-nav{background:#1e2a5a;color:#fff;border:1px solid #3a4a8a}
+  .btn-auto{background:#fff;color:#000;width:min(82vw,340px);padding:13px}
+  .btn-auto.on{background:#22c55e;color:#fff}
+  .progress{width:min(82vw,340px);height:6px;background:#222a55;border-radius:99px;overflow:hidden;margin-top:8px}
+  .progress i{display:block;height:100%;background:#ffd700;width:0%;transition:width .3s}
+  .status{font-size:11px;opacity:.7;margin-top:8px;text-align:center;min-height:16px}
+  a.kembali{color:#aaa;font-size:13px;margin-top:10px;text-decoration:none}
+</style>
+</head>
+<body>
 
+<div class="judul">
+  <h1>أسماء الله الحسنى</h1>
+  <p>“Sesungguhnya Allah memiliki 99 nama, barangsiapa menghafalnya masuk surga”</p>
+</div>
+
+<div class="wrap" id="wrap">
+  <div class="ring"></div>
+  <div class="ring2"></div>
+  <div id="slotWrap" style="position:absolute;inset:0"></div>
+  <div class="jarum"></div>
+  <div class="pusat"></div>
+</div>
+
+<div class="display">
+  <div class="nomor" id="nomor">1 / 99</div>
+  <div class="arab" id="arab">الرَّحْمَنُ</div>
+  <div class="latin" id="latin">Ar-Rahman</div>
+  <div class="arti" id="arti">Yang Maha Pengasih</div>
+</div>
+
+<div class="kontrol">
+  <button class="btn-nav" id="btnPrev">◀ Sebelumnya</button>
+  <button class="btn-play" id="btnSuara">🔊 Putar Suara</button>
+  <button class="btn-nav" id="btnNext">Berikutnya ▶</button>
+</div>
+<button class="btn-auto" id="btnAuto">▶ AUTO PLAY</button>
+<div class="progress"><i id="bar"></i></div>
+<div class="status" id="status">Klik AUTO PLAY sekali, suara akan jalan terus.</div>
+<a class="kembali" href="index.html">← Kembali ke Display Masjid</a>
+<audio id="audio" preload="auto" playsinline></audio>
+
+<script>
+  const data = [
+    ["الرَّحْمَنُ","Ar-Rahman","Yang Maha Pengasih"],["الرَّحِيمُ","Ar-Rahim","Yang Maha Penyayang"],["الْمَلِكُ","Al-Malik","Yang Maha Merajai"],["الْقُدُّوسُ","Al-Quddus","Yang Maha Suci"],["السَّلَامُ","As-Salam","Yang Maha Memberi Kesejahteraan"],["الْمُؤْمِنُ","Al-Mu'min","Yang Maha Memberi Keamanan"],["الْمُهَيْمِنُ","Al-Muhaimin","Yang Maha Mengawasi"],["الْعَزِيزُ","Al-Aziz","Yang Maha Perkasa"],["الْجَبَّارُ","Al-Jabbar","Yang Maha Memaksa"],["الْمُتَكَبِّرُ","Al-Mutakabbir","Yang Maha Megah"],
+    ["الْخَالِقُ","Al-Khaliq","Yang Maha Pencipta"],["الْبَارِئُ","Al-Bari","Yang Maha Melepaskan"],["الْمُصَوِّرُ","Al-Mushawwir","Yang Maha Membentuk Rupa"],["الْغَفَّارُ","Al-Ghaffar","Yang Maha Pengampun"],["الْقَهَّارُ","Al-Qahhar","Yang Maha Memaksa"],["الْوَهَّابُ","Al-Wahhab","Yang Maha Pemberi Karunia"],["الرَّزَّاقُ","Ar-Razzaq","Yang Maha Pemberi Rezeki"],["الْفَتَّاحُ","Al-Fattah","Yang Maha Pembuka Rahmat"],["الْعَلِيمُ","Al-Alim","Yang Maha Mengetahui"],["الْقَابِضُ","Al-Qabidh","Yang Maha Menyempitkan"],
+    ["الْبَاسِطُ","Al-Basith","Yang Maha Melapangkan"],["الْخَافِضُ","Al-Khafidh","Yang Maha Merendahkan"],["الرَّافِعُ","Ar-Rafi","Yang Maha Meninggikan"],["الْمُعِزُّ","Al-Mu'izz","Yang Maha Memuliakan"],["الْمُذِلُّ","Al-Mudzill","Yang Maha Menghinakan"],["السَّمِيعُ","As-Sami","Yang Maha Mendengar"],["الْبَصِيرُ","Al-Bashir","Yang Maha Melihat"],["الْحَكَمُ","Al-Hakam","Yang Maha Menetapkan"],["الْعَدْلُ","Al-Adl","Yang Maha Adil"],["اللَّطِيفُ","Al-Lathif","Yang Maha Lembut"],
+    ["الْخَبِيرُ","Al-Khabir","Yang Maha Mengetahui"],["الْحَلِيمُ","Al-Halim","Yang Maha Penyantun"],["الْعَظِيمُ","Al-Azhim","Yang Maha Agung"],["الْغَفُورُ","Al-Ghafur","Yang Maha Pengampun"],["الشَّكُورُ","Asy-Syakur","Yang Maha Pembalas Budi"],["الْعَلِيُّ","Al-Aliyy","Yang Maha Tinggi"],["الْكَبِيرُ","Al-Kabir","Yang Maha Besar"],["الْحَفِيظُ","Al-Hafizh","Yang Maha Memelihara"],["الْمُقِيتُ","Al-Muqit","Yang Maha Pemberi Kecukupan"],["الْحَسِيبُ","Al-Hasib","Yang Maha Membuat Perhitungan"],
+    ["الْجَلِيلُ","Al-Jalil","Yang Maha Mulia"],["الْكَرِيمُ","Al-Karim","Yang Maha Mulia"],["الرَّقِيبُ","Ar-Raqib","Yang Maha Mengawasi"],["الْمُجِيبُ","Al-Mujib","Yang Maha Mengabulkan"],["الْوَاسِعُ","Al-Wasi","Yang Maha Luas"],["الْحَكِيمُ","Al-Hakim","Yang Maha Bijaksana"],["الْوَدُودُ","Al-Wadud","Yang Maha Pencinta"],["الْمَجِيدُ","Al-Majid","Yang Maha Mulia"],["الْبَاعِثُ","Al-Ba'its","Yang Maha Membangkitkan"],["الشَّهِيدُ","Asy-Syahid","Yang Maha Menyaksikan"],
+    ["الْحَقُّ","Al-Haqq","Yang Maha Benar"],["الْوَكِيلُ","Al-Wakil","Yang Maha Memelihara"],["الْقَوِيُّ","Al-Qawiyy","Yang Maha Kuat"],["الْمَتِينُ","Al-Matin","Yang Maha Kokoh"],["الْوَلِيُّ","Al-Waliyy","Yang Maha Melindungi"],["الْحَمِيدُ","Al-Hamid","Yang Maha Terpuji"],["الْمُحْصِي","Al-Muhshi","Yang Maha Menghitung"],["الْمُبْدِئُ","Al-Mubdi","Yang Maha Memulai"],["الْمُعِيدُ","Al-Mu'id","Yang Maha Mengembalikan"],["الْمُحْيِي","Al-Muhyi","Yang Maha Menghidupkan"],
+    ["الْمُمِيتُ","Al-Mumit","Yang Maha Mematikan"],["الْحَيُّ","Al-Hayy","Yang Maha Hidup"],["الْقَيُّومُ","Al-Qayyum","Yang Maha Mandiri"],["الْوَاجِدُ","Al-Wajid","Yang Maha Penemu"],["الْمَاجِدُ","Al-Majid","Yang Maha Mulia"],["الْوَاحِدُ","Al-Wahid","Yang Maha Tunggal"],["الصَّمَدُ","Ash-Shamad","Yang Maha Dibutuhkan"],["الْقَادِرُ","Al-Qadir","Yang Maha Menentukan"],["الْمُقْتَدِرُ","Al-Muqtadir","Yang Maha Berkuasa"],["الْمُقَدِّمُ","Al-Muqaddim","Yang Maha Mendahulukan"],
+    ["الْمُؤَخِّرُ","Al-Mu'akhkhir","Yang Maha Mengakhirkan"],["الْأَوَّلُ","Al-Awwal","Yang Maha Awal"],["الْآخِرُ","Al-Akhir","Yang Maha Akhir"],["الظَّاهِرُ","Azh-Zhahir","Yang Maha Nyata"],["الْبَاطِنُ","Al-Bathin","Yang Maha Ghaib"],["الْوَالِي","Al-Wali","Yang Maha Memerintah"],["الْمُتَعَالِي","Al-Muta'ali","Yang Maha Tinggi"],["الْبَرُّ","Al-Barr","Yang Maha Penderma"],["التَّوَّابُ","At-Tawwab","Yang Maha Penerima Tobat"],["الْمُنْتَقِمُ","Al-Muntaqim","Yang Maha Pemberi Balasan"],
+    ["الْعَفُوُّ","Al-Afuww","Yang Maha Pemaaf"],["الرَّؤُوفُ","Ar-Ra'uf","Yang Maha Pengasuh"],["مَالِكُ الْمُلْكِ","Malikul Mulk","Yang Maha Penguasa Kerajaan"],["ذُو الْجَلَالِ وَالْإِكْرَامِ","Dzul Jalali Wal Ikram","Yang Maha Pemilik Kebesaran"],["الْمُقْسِطُ","Al-Muqsith","Yang Maha Pemberi Keadilan"],["الْجَامِعُ","Al-Jami","Yang Maha Mengumpulkan"],["الْغَنِيُّ","Al-Ghaniyy","Yang Maha Kaya"],["الْمُغْنِي","Al-Mughni","Yang Maha Pemberi Kekayaan"],["الْمَانِعُ","Al-Mani","Yang Maha Mencegah"],["الضَّارُّ","Adh-Dharr","Yang Maha Penimpa Kemudharatan"],
+    ["النَّافِعُ","An-Nafi","Yang Maha Memberi Manfaat"],["النُّورُ","An-Nur","Yang Maha Bercahaya"],["الْهَادِي","Al-Hadi","Yang Maha Pemberi Petunjuk"],["الْبَدِيعُ","Al-Badi","Yang Maha Pencipta"],["الْبَاقِي","Al-Baqi","Yang Maha Kekal"],["الْوَارِثُ","Al-Warits","Yang Maha Pewaris"],["الرَّشِيدُ","Ar-Rasyid","Yang Maha Pandai"],["الصَّبُورُ","Ash-Shabur","Yang Maha Sabar"]
+  ];
+
+  let current = 0;
+  let auto = false;
+  let audioUnlocked = false;
+  const audio = document.getElementById('audio');
+  const btnSuara = document.getElementById('btnSuara');
+  const btnAuto = document.getElementById('btnAuto');
+  const statusEl = document.getElementById('status');
+  const slotWrap = document.getElementById('slotWrap');
+  const JUMLAH_TAMPIL = 18; // CUMA 18 YANG TAMPIL, BIAR GAK NUMPUK
+
+  let audioList = [];
+  async function loadAudio(){
+    try{
+      const r = await fetch('https://api.aladhan.com/v1/asmaAlHusna');
+      const j = await r.json();
+      if(j.data) audioList = j.data.map(function(x){ return x.audio; });
+    }catch(e){}
+  }
+  function getAudioUrl(i){
+    if(audioList[i]) return audioList[i];
+    return 'https://cdn.aladhan.com/audio/asmaAlHusna/a' + String(i+1).padStart(3,'0') + '.mp3';
+  }
+
+  // GAMBAR LINGKARAN: cuma 18 nama di sekeliling, yang aktif di atas
+  function gambarLingkaran(){
+    slotWrap.innerHTML = '';
+    for(let k=0;k<JUMLAH_TAMPIL;k++){
+      const idx = (current + k) % 99;
+      const el = document.createElement('div');
+      el.className = 'nama-kecil' + (k===0 ? ' aktif' : '');
+      el.textContent = data[idx][0];
+      // k=0 di atas ( -90 derajat ), sisanya muter searah jarum jam
+      const angle = -Math.PI/2 + (k / JUMLAH_TAMPIL) * Math.PI * 2;
+      const x = 50 + Math.cos(angle) * 48;
+      const y = 50 + Math.sin(angle) * 48;
+      el.style.left = x + '%';
+      el.style.top = y + '%';
+      el.addEventListener('click', function(){
+        current = idx;
+        tampilkan();
+        // Unlock audio dulu lewat klik user, ini yang bikin suara gak ke-block
+        unlockAudioLaluPutar();
+      });
+      slotWrap.appendChild(el);
+    }
+  }
+
+  function tampilkan(){
+    const item = data[current];
+    document.getElementById('nomor').textContent = (current+1) + ' / 99';
+    document.getElementById('arab').textContent = item[0];
+    document.getElementById('latin').textContent = item[1];
+    document.getElementById('arti').textContent = item[2];
+    document.getElementById('bar').style.width = ((current+1)/99*100) + '%';
+    gambarLingkaran();
+  }
+
+  function unlockAudioLaluPutar(){
+    // Trik unlock: putar audio kosong dulu di dalam klik user
+    if(!audioUnlocked){
+      audioUnlocked = true;
+      audio.volume = 1;
+      audio.muted = false;
+    }
+    putarSuara();
+  }
+
+  function putarSuara(){
+    const latin = data[current][1];
+    btnSuara.textContent = '🔊 ' + latin;
+    statusEl.textContent = 'Memutar: ' + latin;
+    try{ audio.pause(); }catch(e){}
+    audio.src = getAudioUrl(current);
+    audio.currentTime = 0;
+    const p = audio.play();
+    if(p && p.catch){
+      p.catch(function(){
+        statusEl.textContent = 'Klik Putar Suara sekali lagi untuk buka kunci suara.';
+        btnSuara.textContent = '🔊 Putar Suara';
+      });
+    }
+  }
+
+  function ganti(n, denganSuara){
+    current = (current + n + 99) % 99;
+    tampilkan();
+    if(denganSuara) putarSuara();
+  }
+
+  function toggleAuto(){
+    auto = !auto;
+    if(auto){
+      btnAuto.textContent = '⏸ STOP AUTO PLAY';
+      btnAuto.classList.add('on');
+      // Ini dipanggil dari klik, jadi audio langsung ke-unlock
+      audioUnlocked = true;
+      audio.volume = 1;
+      putarSuara();
+      statusEl.textContent = 'Auto Play jalan...';
+    }else{
+      btnAuto.textContent = '▶ AUTO PLAY';
+      btnAuto.classList.remove('on');
+      try{ audio.pause(); }catch(e){}
+    }
+  }
+
+  // Kalau audio habis, otomatis lanjut ke berikutnya - INI KUNCI AUTO-NYA
+  audio.addEventListener('ended', function(){
+    btnSuara.textContent = '🔊 Putar Suara';
+    if(auto){
+      setTimeout(function(){
+        if(!auto) return;
+        ganti(1, true);
+      }, 600);
+    }
+  });
+  audio.addEventListener('error', function(){
+    btnSuara.textContent = '🔊 Putar Suara';
+    if(auto){
+      // Kalau file gagal, coba lanjut ke berikutnya biar gak diam
+      setTimeout(function(){ if(auto) ganti(1, true); }, 800);
+    }
+  });
+
+  document.getElementById('btnPrev').addEventListener('click', function(){ auto=false; btnAuto.textContent='▶ AUTO PLAY'; btnAuto.classList.remove('on'); ganti(-1, true); });
+  document.getElementById('btnNext').addEventListener('click', function(){ auto=false; btnAuto.textContent='▶ AUTO PLAY'; btnAuto.classList.remove('on'); ganti(1, true); });
+  document.getElementById('btnSuara').addEventListener('click', function(){ unlockAudioLaluPutar(); });
+  document.getElementById('btnAuto').addEventListener('click', function(){ toggleAuto(); });
+
+  loadAudio();
+  tampilkan();
+</script>
+</body>
+</html>
